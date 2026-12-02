@@ -1,9 +1,5 @@
 @echo off
-chcp 65001 >nul
-setlocal enabledelayedexpansion
-
-title Installer PY_RIGASSIT
-
+chcp 65001
 
 rem Get the "Documents" directory.
 FOR /F "tokens=2* delims= " %%A IN ('REG QUERY "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders" /v "Personal"') DO SET Documents=%%B
@@ -15,14 +11,14 @@ echo.
 echo  Module installer for Autodesk Maya
 echo  Name..: PY_RIGASSIT
 echo  Author: Yolanda Ping
-echo  e-mail: pyrigassit@gmail.com
+echo  e-mail: YOLANDAPING1224@GMAIL.COM
 echo  Date..: 2024-09-08 : 15 :27
 echo.
 echo  This version supports Maya Version: 2017,2018,2019,2020,2022,2023,2024,2025,2026
 echo.
-echo  RBF supports Maya Version: 2017,2018,2019,2020,2022,2023,2024,2025,2026
+echo  RBF supports Maya Version: 2017,2018,2019,2020,2022,2023,2024,2025
 echo.
-echo  Copyright (c) 2026 Yolanda Ping
+echo  Copyright (c) 2025 Yolanda Ping
 echo  ==========================Installer PY_RIGASSIT Tool=============================
 echo.
 
@@ -35,9 +31,10 @@ rem Create the global modules directory if it doesn't exist.
 if not exist %Documents%\maya\modules mkdir %Documents%\maya\modules
 
 rem List of Maya versions
-set "versions=2017 2018 2019 2020 2022 2023 2024 2025 2026 "
+set "versions=2017 2018 2019 2020 2022 2023 2024 2025 "
 
-set /p input= " >>> Whether to install PY_RIGASSIT Tool [" %cd% "] ? [ y/n ] :"
+echo  是否安装PY_RIGASSI 在当前路径 [" %cd% "]  安装输入y / 取消输入n 
+set /p input= " >>> Whether to install PY_RIGASSIT Tool [" %cd% "]  yes/no ? [ y/n ] :"
 echo  ---------------------------------------------------------------------------------
 @REM set /p brt_input= " >>> Whether to install brSmoothWeights Tool [" %BRD_PATH% "] ? [ y/n ] :"
 
@@ -111,7 +108,7 @@ if /i "%input%"=="y" (
     echo PY_RIGASSIT MOD is set to: %OUTPUT%
 
     
-    if /i "%input%"=="y" (
+    if /i "%brt_input%"=="y" (
         (
             for %%V in (%versions%) do (
                 echo + MAYAVERSION:%%V brSmoothWeights  any %BRD_PATH%

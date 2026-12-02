@@ -28,8 +28,6 @@ import maya.cmds as cmds, maya.mel as mel
 
 _widgest = Widgets()
 
-skinInverse_lay = SkinInvertMatrixDialog()
-
 
 class PYJointEditLayout(PyouPersistentWindow):
     OPTIMIZE_HINT = {1: u'自动计算飘带（条状物）模型权重，参与权重的关节必须是有序选择参与蒙皮',
@@ -37,7 +35,8 @@ class PYJointEditLayout(PyouPersistentWindow):
                      3: u'变形器转权重，先添权重模型加DeltaMush/Tension变形器,设置好内部值',
                      4: u'选择拷贝源+需要拷贝的对象,此功能会直接将拷贝源提高细分来优化权重'}
 
-    MAP = {1: [("Search Prefix:", "L_"), ("Replace Prefix:", "R_")],
+    MAP = {0: [("Search :", ""), ("Replace :", "")],
+           1: [("Search Prefix:", "L_"), ("Replace Prefix:", "R_")],
            2: [("Search Middle:", "_L_"), ("Replace Middle:", "_R_")],
            3: [("Search Suffix:", "_L"), ("Replace Suffix:", "_R")]
            }
@@ -101,11 +100,7 @@ class PYJointEditLayout(PyouPersistentWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         self.rigging_tab_block = _widgest.create_radiogroup(
             "Module:",
-            [
-                (" Quick ", 1, None),
-                (" Skin ", 2, None),
-                (" Rigging ", 3, None),
-                (" All ", 4, None),
+            [(" Quick ", 1, None), (" Skin ", 2, None), (" Rigging ", 3, None), (" All ", 4, None),
             ],
             default_id=1
         )
@@ -164,7 +159,7 @@ class PYJointEditLayout(PyouPersistentWindow):
         sec3 = _widgest.create_section("Mirror Joints/ Constraints")
         sec3.addWidget(self.mirror_joint_lay())
         sec3.addWidget(self.mirror_constraints())
-        sec4 = _widgest.create_section("Driver system")
+        sec4 = _widgest.create_section("Volume Joint system")
         sec4.addWidget(self.vector_driver_system())
         _widgest.separator(lay, True)
         lay.addLayout(joint_size_layout)
@@ -177,7 +172,6 @@ class PYJointEditLayout(PyouPersistentWindow):
         return self.py_joint_page
 
     def build_skin_tab(self):
-
         self.py_skin_page = QtWidgets.QWidget()
         lay = QtWidgets.QVBoxLayout(self.py_skin_page)
         lay.setSpacing(2)
@@ -188,16 +182,19 @@ class PYJointEditLayout(PyouPersistentWindow):
         frame2 = self.mirror_skin_lay()
         frame1 = self.copy_skin_lay()
         frame3 = self.optimize_skin_lay()
+        frame6 = self.smooth_skin_lay()
         frame4 = self.skin_inverse_lay()
         sec1.addWidget(frame1)
         sec1.addWidget(frame2)
         sec1.addWidget(frame3)
+        sec1.addWidget(frame6)
         sec1.addWidget(frame5)
         sec1.addWidget(frame4)
 
         sec1.main_layout.setAlignment(frame1, QtCore.Qt.AlignTop)
         sec1.main_layout.setAlignment(frame2, QtCore.Qt.AlignTop)
         sec1.main_layout.setAlignment(frame3, QtCore.Qt.AlignTop)
+        sec1.main_layout.setAlignment(frame6, QtCore.Qt.AlignTop)
         sec1.main_layout.setAlignment(frame4, QtCore.Qt.AlignTop)
         sec1.main_layout.setAlignment(frame5, QtCore.Qt.AlignTop)
         lay.addWidget(sec1)
@@ -219,7 +216,7 @@ class PYJointEditLayout(PyouPersistentWindow):
         self.py_rigging_page.setVisible(False)
         return self.py_rigging_page
 
-    def _create_search_replace_widgets(self, callback, default_search="L_", default_replace="R_"):
+    def _create_search_replace_widgets(self, callback, default_search="L_", default_replace="R_", zero=False):
         """
         创建包含 radiogroup（prefix/middle/suffix）和两个行编辑的控件组
         返回:
@@ -231,13 +228,14 @@ class PYJointEditLayout(PyouPersistentWindow):
         """
         group = _widgest.create_radiogroup(
             "Mirror:",
-            [
-                ("prefix", 1, None),
-                ("middle", 2, None),
-                ("suffix", 3, None),
-            ],
+            [("no", 0, "noMirror"), ("prefix", 1, None), ("middle", 2, None), ("suffix", 3, None)],
             default_id=1
         )
+        if zero:
+            group.setEnabledByIds([0, 1, 2, 3], True)
+        else:
+            group.setEnabledByIds([0], False)
+
         search_layout, search_le = self._QLineEdit_row("Search:", default_search)
         replace_layout, replace_le = self._QLineEdit_row("Replace:", default_replace)
         group.idClicked.connect(callback)
@@ -305,8 +303,8 @@ class PYJointEditLayout(PyouPersistentWindow):
         layout.addLayout(search_layout)
 
         prefix_layout = QtWidgets.QHBoxLayout()
-        self.search_label = QtWidgets.QLabel("Search prefix:")
-        self.replace_label = QtWidgets.QLabel("Replace prefix:")
+        self.search_label = QtWidgets.QLabel("Search:")
+        self.replace_label = QtWidgets.QLabel("Replace:")
         prefix_layout.addWidget(self.search_label)
         prefix_layout.addWidget(self.search_le)
         prefix_layout.addWidget(self.replace_label)
@@ -328,10 +326,12 @@ class PYJointEditLayout(PyouPersistentWindow):
         layout.setContentsMargins(4, 2, 4, 2)
         layout.setSpacing(6)
         pos_layout = QtWidgets.QFormLayout()
-        self.finger_pos_value = _widgest.create_floatSlider("")
-        self.finger_pos_value.setValue(2.00)
-        self.finger_pos_value.setRange(0.1, 100.0)
-        pos_layout.addRow(u"修型骨骼距离: ", self.finger_pos_value)
+        self.vol_pos_value = _widgest.create_floatSlider("")
+        self.vol_pos_value.setRange(0.1, 100.0)
+        self.vol_pos_value.setValue(2.00)
+        pos_layout.addRow(u"骨骼偏移距离: ", self.vol_pos_value)
+        sec1 = _widgest.create_section("Fingers")
+        sec2 = _widgest.create_section("Limbs and trunk")
         finger_lay, self.adv_finger_vol, help_btn1 = _widgest.create_Qbuttons(" Add ")
         self.vector_axis_menu = QtWidgets.QComboBox()
         self.vector_axis_menu.addItems(['x', 'y', 'z', '-x', 'y', 'z'])
@@ -344,25 +344,30 @@ class PYJointEditLayout(PyouPersistentWindow):
         axis_layout.addRow('Constrain:', self.vector_constrain)
         self.vector_constrain.setChecked(True)
         self.vector_vol_joint.setChecked(True)
+        self.vector_constrain.setEnabled(False)
 
         search_replace_layout = QtWidgets.QHBoxLayout()
         (self.search_vector_block,
          search_layout,
          self.mir_vec_search_filed,
          replace_layout,
-         self.mir_vec_replace_filed) = self._create_search_replace_widgets(self._optional_vec_Toggled)
+         self.mir_vec_replace_filed) = self._create_search_replace_widgets(self._optional_vec_Toggled, zero=True)
         search_replace_layout.addLayout(search_layout)
         search_replace_layout.addLayout(replace_layout)
         button_layout, self.vector_system_btn, help_btn2 = _widgest.create_Qbuttons(" Apply ")
-        layout.addWidget(_widgest.create_text(u"创建adv手脚的修型骨骼"))
+
         layout.addLayout(pos_layout)
-        layout.addLayout(finger_lay)
-        _widgest.separator(layout)
-        layout.addWidget(_widgest.create_text(u"选择运动关节，加父对象 创建"))
-        layout.addLayout(axis_layout)
-        layout.addWidget(self.search_vector_block)
-        layout.addLayout(search_replace_layout)
-        layout.addLayout(button_layout)
+        layout.addWidget(sec1)
+        _widgest.separator(layout, False)
+        layout.addWidget(sec2)
+        sec1.addWidget(_widgest.create_text(u"添加adv手指的修型骨骼"))
+        sec1.addLayout(finger_lay)
+
+        sec2.addWidget(_widgest.create_text(u"选择运动关节，加父对象 创建"))
+        sec2.addLayout(axis_layout)
+        sec2.addWidget(self.search_vector_block)
+        sec2.addLayout(search_replace_layout)
+        sec2.addLayout(button_layout)
         frame.addLayout(layout)
         help_btn1.clicked.connect(partial(self.show_help, u"ADV Fingers Volume \n一键添加adv系统手指修型骨骼"))
         help_btn2.clicked.connect(partial(self.show_help, u"Vector Driver \n添加驱动系统 \n勾选add Volume Joint 添加带驱动的修型骨骼\n不勾选Constrain自行将system grp做约束或者parent进父级"))
@@ -447,66 +452,84 @@ class PYJointEditLayout(PyouPersistentWindow):
         return frame
 
     def optimize_skin_lay(self):
-        frame = _widgest.create_collapsible_frame(" Optimize Skin Weight Options")
+        frame = _widgest.create_collapsible_frame(u" Optimize Skin Weight Options 自动优化权重")
         main_layout = QtWidgets.QVBoxLayout()
         main_layout.setContentsMargins(4, 0, 4, 0)
         main_layout.setSpacing(4)
         group = QtWidgets.QGroupBox(u"自动优化/拆分权重类型:")
         layout = QtWidgets.QVBoxLayout(group)
-        btn_layout = QtWidgets.QHBoxLayout()
-
         self.sk_optimize_block = _widgest.create_radiogroup(
             title="",
             items=[
-                ("Auto ik", 1, u"自动计算权重（ik类型）"),
+                ("Ribbon", 1, u"飘带自动计算权重（ik类型）"),
                 ("Split ", 2, u"拆分关节权重"),
                 ("DeltaMush", 3, u"DeltaMush/Tension变形器优化权重"),
                 ("Divisions", 4, u"自动细分优化拷贝权重")
-            ],
-            default_id=1
+            ], default_id=1
         )
-        self.sk_optimize_block.idClicked.connect(self._on_copy_type_toggled)
-
         self.sk_optimize_hint = _widgest.create_text(self.OPTIMIZE_HINT[1])
+        self.sk_optimize_block.idClicked.connect(self._on_copy_type_toggled)
         btn_layout, self.sk_optimize_btn, sk_optimize_help_btn = _widgest.create_Qbuttons(" Apply ")
-        sk_optimize_help_btn.clicked.connect(lambda: Help.HelpImage("", "optimize_skin_tool"))
+        sk_optimize_help_btn.clicked.connect(partial(self.show_optimize_skinImage))
         group2 = QtWidgets.QGroupBox(u"Curve计算权重(Maya 2022 and above):")
         layout2 = QtWidgets.QVBoxLayout(group2)
-        btn_layout2 = QtWidgets.QHBoxLayout()
         self.sk_mesh_block = _widgest.create_radiogroup(
             title="Mesh type:",
-            items=[
-                ("Linear(条状)", 1, u"条状"),
-                ("Circular(环形) ", 2, u"环形，闭合"),
-            ],
-            default_id=1
-        )
+            items=[("Linear(条\柱状)", 1, u"可（勾选自选顺序）计算手臂；如果手臂不是直的，可以分为为上下两部分计算"), ("Circular(环形，闭合) ", 2)],
+            default_id=1)
         self.sk_curve_type_block = _widgest.create_radiogroup(
             title="Degree:",
-            items=[
-                ("1", 1, u"条状"),
-                ("2", 2, u"环形，闭合"),
-                ("3", 3, u"环形，闭合"),
-            ],
-            default_id=3
-        )
-
+            items=[("1", 1, u"1线性"), ("2", 2), ("3", 3, u"3立方")],
+            default_id=3)
+        self.cus_cbx = _widgest.add_checkbox(u'自选顺序(按序选择权重关节 + skin mesh)')
         btn_layout2, self.sk_curve_convert_btn, sk_convert_help_btn = _widgest.create_Qbuttons(" Apply ")
-        sk_convert_help_btn.clicked.connect(lambda: Help.HelpImage("", "optimize_skin_tool"))
+        sk_convert_help_btn.clicked.connect(partial(Help.HelpImage,"", "optimize_skin_tool"))
 
-        layout.addWidget(self.sk_optimize_block)
         layout.addWidget(self.sk_optimize_hint)
+        layout.addWidget(self.sk_optimize_block)
         _widgest.separator(layout, True)
-
         layout.addLayout(btn_layout)
         main_layout.addWidget(group)
         layout2.addWidget(_widgest.create_text(u"参与权重的关节必须是有序选择参与蒙皮"))
         layout2.addWidget(self.sk_mesh_block)
         layout2.addWidget(self.sk_curve_type_block)
+        layout2.addWidget(self.cus_cbx)
         _widgest.separator(layout2, True)
         layout2.addLayout(btn_layout2)
         main_layout.addWidget(group2)
+        frame.addLayout(main_layout)
+        return frame
 
+    def smooth_skin_lay(self):
+        frame = _widgest.create_collapsible_frame(u" Smooth Skin Weight 平滑权重")
+        main_layout = QtWidgets.QVBoxLayout()
+        main_layout.setContentsMargins(2, 0, 2, 0)
+        main_layout.setSpacing(2)
+        group = QtWidgets.QGroupBox(u"平滑权重:")
+        layout = QtWidgets.QVBoxLayout(group)
+        fre_layout = QtWidgets.QGridLayout()
+        fre_layout.setHorizontalSpacing(4)
+        fre_layout.setVerticalSpacing(6)
+        self.sm_frequency = QtWidgets.QSpinBox()
+        self.sm_frequency.setMinimum(1)
+        self.sm_frequency.setValue(6)
+        self.sm_frequency.setFixedWidth(30)
+        self.sm_value = _widgest.create_floatSlider("")
+        self.sm_value.setRange(0.01, 1.0)
+        self.sm_value.setValue(0.25)
+        fre_layout.addWidget(_widgest.create_text(u"Frequency 次数: "), 0, 0)
+        fre_layout.addWidget(self.sm_frequency, 0, 1)
+        fre_layout.addWidget(_widgest.create_text(u"Value 值: "), 0, 2)
+        fre_layout.addWidget(self.sm_value, 0, 3)
+        fre_layout.setColumnStretch(4, 1)
+        self.sm_cbx = _widgest.add_checkbox(u'Limit the current range 限制当前范围')
+        btn_layout, self.sm_btn, sm_help_btn = _widgest.create_Qbuttons(" Apply ")
+        sm_help_btn.clicked.connect(partial(Help.HelpImage,"", "smooth_skinWeight"))
+        layout.addWidget(_widgest.create_text(u"可以选择对象或对象顶点"))
+        layout.addLayout(fre_layout)
+        layout.addWidget(self.sm_cbx)
+        layout.addLayout(btn_layout)
+        main_layout.addWidget(group)
         frame.addLayout(main_layout)
         return frame
 
@@ -516,6 +539,7 @@ class PYJointEditLayout(PyouPersistentWindow):
         main_layout = QtWidgets.QVBoxLayout(group)
         main_layout.setContentsMargins(4, 0, 4, 0)
         main_layout.setSpacing(4)
+        skinInverse_lay = SkinInvertMatrixDialog()
         main_layout.addWidget(skinInverse_lay.init_ui())
         frame.addWidget(group)
         return frame
@@ -527,7 +551,7 @@ class PYJointEditLayout(PyouPersistentWindow):
         except:
             _num = False
 
-        frame = _widgest.create_collapsible_frame(" Api Export/Import skinWeight")
+        frame = _widgest.create_collapsible_frame(" Api Export/Import skinWeight 权重导入导出")
         main_layout = QtWidgets.QVBoxLayout()
         main_layout.setContentsMargins(4, 0, 4, 0)
         main_layout.setSpacing(4)
@@ -617,10 +641,11 @@ class PYJointEditLayout(PyouPersistentWindow):
         self.numpy_batch_exp_btn.clicked.connect(exp_inp_skinClusterIO.batch_save)
         self.numpy_batch_imp_btn.clicked.connect(exp_inp_skinClusterIO.batch_load)
         self.sk_optimize_btn.clicked.connect(self.execute_optimize_weight)
-        self.sk_curve_convert_btn.clicked.connect(self.execute_optimize_weight)
+        self.sk_curve_convert_btn.clicked.connect(self.curve_split_weight)
         self.sk_copy_btn.clicked.connect(self.run_batch_copy_skin)
         self.sk_source_btn.clicked.connect(partial(SelectionLoader.load_lineedit, self, self.sk_source_filed, "mesh"))
         self.skin_other_middle_btn.clicked.connect(partial(SelectionLoader.load_lineedit, self, self.skin_other_middle_filed, "joint"))
+        self.sm_btn.clicked.connect(self.smooth_skin)
 
     def show_help(self, text="", *args):
         QtWidgets.QMessageBox.information(self, "帮助", text)
@@ -680,18 +705,34 @@ class PYJointEditLayout(PyouPersistentWindow):
         self.sk_optimize_hint.setText(self.OPTIMIZE_HINT[btn_id])
 
     def _optional_cons_Toggled(self, btn_id):
-        self.search_label.setText(self.MAP[btn_id][0][0])
         self.search_le.setText(self.MAP[btn_id][0][1])
-        self.replace_label.setText(self.MAP[btn_id][1][0])
         self.replace_le.setText(self.MAP[btn_id][1][1])
+        if btn_id == 0:
+            self.search_le.setEnabled(False)
+            self.replace_le.setEnabled(False)
+        else:
+            self.search_le.setEnabled(True)
+            self.replace_le.setEnabled(True)
 
     def _optional_joint_Toggled(self, btn_id):
         self.mir_jnt_search_filed.setText(self.MAP[btn_id][0][1])
         self.mir_jnt_replace_filed.setText(self.MAP[btn_id][1][1])
+        if btn_id == 0:
+            self.mir_jnt_search_filed.setEnabled(False)
+            self.mir_jnt_replace_filed.setEnabled(False)
+        else:
+            self.mir_jnt_search_filed.setEnabled(True)
+            self.mir_jnt_replace_filed.setEnabled(True)
 
     def _optional_vec_Toggled(self, btn_id):
         self.mir_vec_search_filed.setText(self.MAP[btn_id][0][1])
         self.mir_vec_replace_filed.setText(self.MAP[btn_id][1][1])
+        if btn_id == 0:
+            self.mir_vec_search_filed.setEnabled(False)
+            self.mir_vec_replace_filed.setEnabled(False)
+        else:
+            self.mir_vec_search_filed.setEnabled(True)
+            self.mir_vec_replace_filed.setEnabled(True)
 
     def load_field(self, field, list=False):
         objs = cmds.ls(sl=1)
@@ -706,7 +747,6 @@ class PYJointEditLayout(PyouPersistentWindow):
     def mirror_build(self):
         from JointEdit.JointEditFun import EditJnt
         EditJnt = EditJnt()
-
         EditJnt.mirror_joints_build(self.mir_jnt_search_filed.text(), self.mir_jnt_replace_filed.text(),
                                     self.across_block.checkedId(), self.function_block.checkedId())
 
@@ -727,13 +767,14 @@ class PYJointEditLayout(PyouPersistentWindow):
         self.dispatcher.execute("mirror constraints", datas)
     @undo
     def create_vector_driver(self, func=1):
+        pos_value = self.vol_pos_value.value()
         if func == 1:
             replace_type = self.search_vector_block.checkedId()
             mapping = {self.mir_vec_search_filed.text().strip(): self.mir_vec_replace_filed.text().strip()}
-            self.dispatcher.execute("Vector Driver System", [self.vector_axis_menu.currentText(), self.vector_vol_joint.isChecked(), self.vector_constrain.isChecked(), mapping, replace_type])
+            self.dispatcher.execute("Vector Driver System", [self.vector_axis_menu.currentText(), self.vector_vol_joint.isChecked(), self.vector_constrain.isChecked(), mapping, replace_type, pos_value])
         else:
             from JointEdit.adv_fingers_volume import add_volume
-            add_volume(self.finger_pos_value.value())
+            add_volume(pos_value)
 
     def _select_no_stand_joint(self):
         if self.no_stand_joint:
@@ -814,19 +855,12 @@ class PYJointEditLayout(PyouPersistentWindow):
                     failed_objects.append(obj)
 
         finally:
-
             if cmds.objExists("PoseMirrorSkin_Temp_grp"):
                 cmds.delete("PoseMirrorSkin_Temp_grp")
-
             if chunk_opened:
                 cmds.undoInfo(closeChunk=True)
-
         if failed_objects:
-            mayaPrint.warning(
-                "Mirror completed with errors:\n{}".format(
-                    "\n".join(failed_objects)
-                )
-            )
+            mayaPrint.warning("Mirror completed with errors:\n{}".format("\n".join(failed_objects)))
 
     def execute_optimize_weight(self):
         map = {1: "IK Weight", 2: "Split Weight", 3: "DeltaMush Weight", 4: "Divisions Weight"}
@@ -836,7 +870,7 @@ class PYJointEditLayout(PyouPersistentWindow):
     def curve_split_weight(self):
         if hasattr(self, "dispatcher"):
             self.dispatcher.execute("Curve Split",
-                                    [self.sk_mesh_block.checkedId(), self.sk_curve_type_block.checkedId()])
+                                    [self.sk_mesh_block.checkedId(), self.sk_curve_type_block.checkedId(), self.cus_cbx.isChecked()])
 
     def run_action(self, text):
         print("Run:", text)
@@ -848,7 +882,6 @@ class PYJointEditLayout(PyouPersistentWindow):
     def run_batch_copy_skin(self):
         from JointEdit.JointEditFun import EditJnt
         EditJnt = EditJnt()
-
         source_field = self.sk_source_filed.text()
         type = self.sk_copy_block.checkedId()
         new_sc = False
@@ -868,6 +901,23 @@ class PYJointEditLayout(PyouPersistentWindow):
             EditJnt.create_copySkinWeight(new_sc, False, False, True, source, source_field)
         else:
             EditJnt.create_copySkinWeight(new_sc, False, False, True, source, source_field)
+
+    def smooth_skin(self):
+        from JointEdit.smoothWeight import smooth_weight
+        objs = cmds.ls(sl=True)
+        if objs:
+            smooth_weight(objs, self.sm_frequency.value(), self.sm_value.value(), self.sm_cbx.isChecked())
+
+    def show_optimize_skinImage(self):
+        id = self.sk_optimize_block.checkedId()
+        if id == 1:
+            Help.HelpImage("", "auto_ik_skin")
+        elif id == 2:
+            Help.HelpImage("", "split_ik_skin")
+        elif id == 3:
+            Help.HelpImage("", "deltaMush_smooth_skin")
+        else:
+            Help.HelpImage("", "divisions_smooth_skin")
 
 
 def main():

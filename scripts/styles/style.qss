@@ -168,6 +168,18 @@ QPushButton[main="true"] {
     color: #000;
     font-weight: bold;
     font-size: 12px;
+    min-height: 20px;    
+    padding: 2px 4px;   
+    
+}
+
+QPushButton[cld_main="true"] {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #d5d5d5, stop:1 #9eb0cb);
+    border-color: #8698ac;   
+    color: #000;
+    font-weight: bold;
+    font-size: 11px;
     min-height: 18px;    
     padding: 2px 4px;   
     
@@ -277,6 +289,7 @@ QListWidget {
 QListWidget::item:selected {
     background-color: #4dd0e1;
     color: black;
+    font-weight: bold;
 }
 
 
@@ -290,6 +303,7 @@ QTableWidget {
 QTableWidget::item:selected {
     background-color: #4dd0e1;
     color: black;
+    font-weight: bold;
 }
 
 QComboBox {
@@ -305,6 +319,7 @@ QComboBox:hover {
 
 QComboBox::item:hover {
     border-color: #00bcd4;
+    font-weight: bold;
 }
 
 

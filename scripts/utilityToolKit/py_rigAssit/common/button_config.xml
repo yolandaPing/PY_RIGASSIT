@@ -34,17 +34,17 @@
         <button>
             <label>World</label>
             <tooltip><![CDATA[世界模式]]></tooltip>
-            <color><![CDATA[main]]></color>
+            <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Return</label>
             <tooltip><![CDATA[恢复原状态]]></tooltip>
-            <color><![CDATA[main]]></color>
+            <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Orient</label>
             <tooltip><![CDATA[骨骼定向工具]]></tooltip>
-            <color><![CDATA[main]]></color>
+            <color><![CDATA[cld_main]]></color>
         </button>
     </category>
 
@@ -68,6 +68,16 @@
             <label>Segment Scale Compensate</label>
             <tooltip><![CDATA[]]></tooltip>
             <color><![CDATA[cld]]></color>
+        </button>
+        <button>
+            <label>Store Skin Temp</label>
+            <tooltip><![CDATA[快速存储权重]]></tooltip>
+            <color><![CDATA[cld_main]]></color>
+        </button>
+        <button>
+            <label>Restore Skin Temp</label>
+            <tooltip><![CDATA[恢复权重（无需选择对象）]]></tooltip>
+            <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Resrt Skined Pose</label>
@@ -103,7 +113,7 @@
         <button>
             <label>curve > joint</label>
             <tooltip><![CDATA[曲线创建关节]]></tooltip>
-            <color><![CDATA[cld]]></color>
+            <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>joints > curve</label>
@@ -113,7 +123,7 @@
         <button>
             <label>InsertJoints</label>
             <tooltip><![CDATA[插入关节, 选择起始关节]]></tooltip>
-            <color><![CDATA[main]]></color>
+            <color><![CDATA[cld_main]]></color>
         </button>
     </category>
 
@@ -131,7 +141,7 @@
         <button>
             <label>Auto IK Weight</label>
             <tooltip><![CDATA[选择模型自动权重（参与权重的关节需要按顺序的）]]></tooltip>
-            <color><![CDATA[main]]></color>
+            <color><![CDATA[cld_main]]></color>
         </button>
     </category>
 
@@ -139,12 +149,12 @@
         <button>
             <label>To Parent</label>
             <tooltip><![CDATA[将选择的对象层级化]]></tooltip>
-            <color><![CDATA[cld]]></color>
+            <color><![CDATA[cld_main]]></color>
         </button>
         <button>
-            <label>Group Clearing</label>
-            <tooltip><![CDATA[添加loc清零组]]></tooltip>
-            <color><![CDATA[cld]]></color>
+            <label>Make Group</label>
+            <tooltip><![CDATA[添加组]]></tooltip>
+            <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>snape center</label>
@@ -153,19 +163,19 @@
             <color><![CDATA[cld]]></color>
         </button>
         <button>
-            <label>Make Group</label>
+            <label>Make Follow</label>
             <tooltip><![CDATA[添加组]]></tooltip>
-            <color><![CDATA[cld]]></color>
+            <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Make Global</label>
             <tooltip><![CDATA[添加Global属性：仅适用于此工具添加的控制器层级和ADV 的FK控制器器]]></tooltip>
-            <color><![CDATA[cld]]></color>
+            <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Make Pivot</label>
             <tooltip><![CDATA[添加轴心位移控制]]></tooltip>
-            <color><![CDATA[cld]]></color>
+            <color><![CDATA[cld_main]]></color>
         </button>
     </category>
 
@@ -223,6 +233,16 @@
             <tooltip><![CDATA[Select your transforms that you want to duplicate to first,
 lastly select the source transform with attributes you want to duplicate and run the script.
 选择需要拷贝的对象，加选拷贝源，然后选择属性通道里需要拷贝的属性名称]]></tooltip>
+            <color><![CDATA[cld]]></color>
+        </button>
+        <button>
+            <label>Copy Piovt</label>
+            <tooltip><![CDATA[拷贝轴心位置（选择源对象+需要拷贝的对象）]]></tooltip>
+            <color><![CDATA[cld]]></color>
+        </button>
+        <button>
+            <label>Set Default</label>
+            <tooltip><![CDATA[设置mainChannelBox当前选择的属性值为默认值]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
     </category>

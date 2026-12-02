@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menus>
+
+    <!-- ============ Clear ============ -->
+    <menu name="Clear">
+        <item label="Clean NameSpace"        command="Clean NameSpace"         bold="true"/>
+        <item label="Optimize Scene"         command="Optimize Scene"/>
+        <separator/>
+        <item label="Check Scene Name"       command="Check Scene Name"        bold="true"/>
+        <item label="Delete Unused Nodes"    command="Delete Unused Nodes"     bold="true"/>
+        <item label="Delete unknown Node"    command="Delete unknown Node"     bold="true"/>
+        <item label="Delete unUsedOrig"      command="Delete unUsedOrig"       bold="true"/>
+        <separator/>
+        <item label="Delete unDisplayPoint"  command="Delete unDisplayPoint"/>
+        <item label="Delete unUsedPlug"      command="Delete unUsedPlug"/>
+        <item label="Delete unUsedDagPose"   command="Delete unUsedDagPose"/>
+        <item label="UnLockNode selected"    command="UnLockNode selected"/>
+        <item label="UnLockNode Scene"       command="UnLockNode Scene"        bold="true"/>
+        <item label="UnLock initialShading"  command="UnLock initialShading"   bold="true"/>
+    </menu>
+
+    <!-- ============ Tool ============ -->
+    <menu name="Tool">
+        <item label="Script Editor" enabled="false"/>
+        <item label="Maya Script Editor"     command="Maya Script Editor"/>
+        <item label="CharcoalEditor2"        command="CharcoalEditor2"/>
+        
+        <item label="SKIN" enabled="false"/>
+        <item label="brSmoothWeights"            command="brSmoothWeights"/>
+        <item label="Skinner"            command="Skinner"/>
+
+        <item label="OTHER" enabled="false"/>
+        <item label="Curve Snape"            command="Curve Snape"/>
+        <item label="Compare Groups"         command="Compare Groups"/>
+        <item label="BlendShape Exp/Imp"     command="BlendShape Exp/Imp"/>
+        <item label="Attr Connect"           command="Attr Connect"/>
+        
+    </menu>
+
+    <!-- name: normal / ctrl / shift 分别对应三种修饰键 -->
+
+    <marking_menu name="normal">
+        <item label=" select skin joint "        command="Select Skin joints"/>
+        <item label=" select child joint "       command="Select Child joints"/>
+        <item label=" make group "               command="Make Group"/>
+        <item label=" mirror skin L > R "       command="Mirror Skin"/>
+        <item label=" copy skin "                command="Copy Skin"/>
+        <item label=" combine skinWeight "       command="Combine Skinweight"/>
+        <item label=" Resrt Skin Pose "          command="Resrt Skined Pose"/>
+        <item label=" Remove unInfluences "      command="Remove unInfluences"/>
+    </marking_menu>
+
+    <marking_menu name="ctrl">
+        <item label=" curve link "               command="Curve Keep Linked" args="False"/>
+        <item label=" curve keep link "          command="Curve Keep Linked" args="True"/>
+        <item label=" surface link "             command="Linked Surface"/>
+        <item label=" select input node "        command="Select Input Node"/>
+        <item label=" delete orig node "         command="Delete Orig Nodes"/>
+        <item label=" create joint "             command="Create Joints"/>
+        <item label=" joint add shape "          command="Joints Add Shape"/>
+        <item label=" curve create joints "      command="Curve Create Joint"/>
+    </marking_menu>
+
+    <marking_menu name="shift">
+        <item label=" Mirror Skin "           command="Mirror Skin" args="False"/>
+        <item label=" Rename"                    command="Rename"/>
+        <item label=" Joint Orient "             command="Joint Orient"/>
+        <item label=" InsertJoints "             command="InsertJoints"/>
+        <item label=" IKFK Rigging "             command="IKFK Rigging"/>
+        <item label=" Follow World "             command="Follow World"/>
+        <item label=" Attribute Edit "           command="Attribute Edit"/>
+        <item label=" Convert Drivenkeys "       command="Convert Drivenkeys"/>
+    </marking_menu>
+
+</menus>

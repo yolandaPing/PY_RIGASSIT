@@ -1,6 +1,6 @@
 {
   "tip":[
-  "0.6.3.3",
+  "0.6.3.7",
   "2022-2026",
   "https://github.com/yolandaPing/PY_RIGASSIT.get",
   "https://github.com/yolandaPing/PY_RIGASSIT_update",
@@ -39,14 +39,14 @@
   "2025-11-26. v 05.7.5   maya2022+优化曲线计算权重和ng2 layer 拆分权重;api correct pose等 ",
   "2025-12-10. v 05.8.0   支持maya2018-2026",
   "2026-01-01. v 05.9.1   添加用户MEL python Script Manager神器(加载进总ui)",
-  "2026-01-18. v 05.9.3   添加maya2024多个蒙皮节点权重拷贝和多个蒙皮对象传递给一个对象",
-  "2026-03-06. v 05.9.5   添加模型数据导出和根据导入数据重新生成模型;优化bsEditor ui",
-  "2026-03-19. v 05.9.6   joint模块里普通版权重导入导出速度提升8-10倍, 优化2023+蒙皮节点拷贝",
-  "2026-05-05. v 06.0.0   ui升级新版本， 添加热盒工具",
-  "2026-05-17. v 06.1.0   添加 UVPin 钉对象， RBF 添加新镜像",
+  "2026-03-19. v 05.9.6   joint模块里普通版权重导入导出速度提升10+, 优化2023+蒙皮节点拷贝",
+  "2026-05-05. v 06.0.0   ui升级新版本， 添加热盒工具；\n添加maya2024多个蒙皮节点权重拷贝和多个蒙皮对象传递给一个对象；\n添加模型数据导出和根据导入数据重新生成模型;\n优化bsEditor ui；\njoint模块里普通版权重导入导出速度提升10+, 优化2023+蒙皮节点拷贝",
+  "2026-05-17. v 06.1.0   添加 UVPin 钉对象； RBF 添加新镜像",
   "2026-06-11. v 06.2.0   添加 soft split 转权重（想学的去看萌芽的教程）",
-  "2026-06-28. v 06.3.0   IKFK System 内部使用uvpin， 新版模型生成关节链工具",
-  "2026-07-04. v 06.3.2   修复生长动画和履带绑定功能"
+  "2026-06-28. v 06.3.0   IKFK System 内部使用uvpin； 新版模型生成关节链工具",
+  "2026-07-04. v 06.3.2   修复生长动画和履带绑定功能",
+  "2026-09-06. v 06.3.4   修改修型系统矩阵方式;openpipline添加资产级别和颜色标签;",
+  "2026-11-07. v 06.3.6   openpipline添加NG权重存储和临时描述; \n优化IKFK系统的百倍大UVpin失效；\n添加IKFK系统反向FK功能"
 ],
   "jointEdit":[
   "4.1.0",
@@ -89,12 +89,12 @@
   "https://space.bilibili.com/3493142019967757?spm_id_from=333.1007.0.0"
 ],
   "rbfPosetool":[
-  "2.6.5",
+  "2.6.6",
   "2024-2026",
   "https://www.bilibili.com/video/BV1tfz6YAE8D/?share_source=copy_web&vd_source=7b50d73ef3e3d9c8d5f26b106034eb71"
 ],
    "dirPosetool":[
-  "1.1.1",
+  "1.1.2",
   "2023-2026",
   "https://www.bilibili.com/video/BV1WmwjzGE2m/?share_source=copy_web&vd_source=7b50d73ef3e3d9c8d5f26b106034eb71"
 ],

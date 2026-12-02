@@ -11,6 +11,7 @@ from py_rigAssit.dialogs import base_dir, Help, decorator, mayaPrint
 from ui_framework.widgets.button import GridButtons
 from GeneralTools import split_blendshape_target as split_blendshape_target
 from py_rigAssit.dialogs.rename_dialog import PYRenameQWidget
+from py_rigAssit.dialogs.convert_drivenkeys_ui import PYConvertQtWidgets
 from py_rigAssit.common.command_dispatcher import CommandDispatcher
 # import py_rigAssit.common.commands,img_commands
 import maya.cmds as cmds, maya.mel as mel
@@ -135,7 +136,7 @@ class PYGeneralLayout(QtWidgets.QDialog):
     def init_ui(self):
 
         main = QtWidgets.QVBoxLayout(self)
-        main.setContentsMargins(2, 2, 2, 2)
+        main.setContentsMargins(4, 2, 4, 2)
 
         main.addWidget(py_widgets.create_title("General Dialog", 15, 30))
 
@@ -189,13 +190,12 @@ class PYGeneralLayout(QtWidgets.QDialog):
         node_grid.clicked.connect(self.run_action)
         global_grid.clicked.connect(self.run_action)
 
-        sec1 = py_widgets.create_section("Add Attribute")
         sec2 = py_widgets.create_section("Attribute Edit")
         grid0 = GridButtons("attribute_edit", 3)
         grid0.clicked.connect(self.run_action)
 
         sec3 = py_widgets.create_section("Data Import/Export")
-        sec4 = py_widgets.create_section("Rename")
+        sec4 = py_widgets.create_section("Box")
         data_grid = GridButtons("data_edit", 3)
         data_grid.clicked.connect(self.run_action)
 
@@ -235,29 +235,28 @@ class PYGeneralLayout(QtWidgets.QDialog):
         add_attribute_frame = self.add_attribute_lay()
         edit_attribute_frame = self.edit_attribute_lay()
         rename_container_frame = self.rename_container_lay()
+        animCurve_convert_frame = self.animCurve_convert_lay()
 
         ord_layout.addWidget(QtWidgets.QLabel("RotateOrder:"))
         ord_layout.addWidget(self.combo)
         layout_r.addLayout(lh_vis_layout)
         layout_r.addLayout(ord_layout)
-
         layout.addWidget(sec_vlock )
         set_frame.addLayout(layout)
         sec0.addWidget(global_grid)
         sec0.addWidget(node_grid)
         sec3.addWidget(data_grid)
-
-        sec1.addWidget(add_attribute_frame)
         sec2.addWidget(grid0)
         sec2.addLayout(layout_r)
         sec2.addWidget(set_frame)
         sec2.addWidget(edit_attribute_frame)
+        sec2.addWidget(add_attribute_frame)
         sec4.addWidget(rename_container_frame)
+        sec4.addWidget(animCurve_convert_frame)
 
         lay.addWidget(sec0)
         lay.addWidget(sec3)
         lay.addWidget(sec2)
-        lay.addWidget(sec1)
         lay.addWidget(sec4)
         lay.addStretch()
         return self.attribute_page
@@ -271,11 +270,20 @@ class PYGeneralLayout(QtWidgets.QDialog):
         frame.addLayout(_layout)
         return frame
 
+    def animCurve_convert_lay(self):
+        frame = py_widgets.create_collapsible_frame(u"animCurve convert")
+        _layout = QtWidgets.QVBoxLayout()
+        _layout.setContentsMargins(0, 0, 0, 0)
+        animCurve_convert = PYConvertQtWidgets(parent=self)
+        _layout.addWidget(animCurve_convert.init_ui())
+        frame.addLayout(_layout)
+        return frame
+
     def edit_attribute_lay(self):
         frame = py_widgets.create_collapsible_frame(u"LimitInformation 属性限制")
         main_layout = QtWidgets.QVBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
         self.limit_ui = PYBoxLimitInformation()
-
         main_layout.addWidget(self.limit_ui)
         frame.addLayout(main_layout)
         return frame
@@ -304,6 +312,8 @@ class PYGeneralLayout(QtWidgets.QDialog):
         self.min_value_field = QtWidgets.QSpinBox()
         self.max_value_field = QtWidgets.QSpinBox()
         self.default_value_field = QtWidgets.QSpinBox()
+        for f in (self.min_value_field, self.max_value_field, self.default_value_field):
+            f.setRange(-500, 500)
         self.proxy_cbx = py_widgets.add_checkbox('Is Proxy ?(代理属性不可单独使用)')
         self.add_attr_hit = py_widgets.create_text(u"Enum first is the attribute name, then the internal object name\nEnum: 第一个名称是属性名，然后开个后全部是内部对象名")
         name_layout, self.add_attr_name_field = py_widgets.create_QLineEdit_grp("Attribute Name:")
@@ -381,7 +391,6 @@ class PYGeneralLayout(QtWidgets.QDialog):
     def split_target_lay(self):
         frame = py_widgets.create_collapsible_frame(u"拆分 blendShape Target")
         sec0 = py_widgets.create_section("Split blendShape Target")
-
         main_layout = QtWidgets.QVBoxLayout()
         main_layout.setContentsMargins(4, 0, 4, 0)
         main_layout.setSpacing(4)
@@ -543,7 +552,7 @@ class PYGeneralLayout(QtWidgets.QDialog):
                                                       "Translate, Rotate, Scale, Visibility属性显示和隐藏\n")
     def show_vis_help(self):
         QtWidgets.QMessageBox.information(self, "帮助", "Lock/Hide Vis\n\n"
-                                                      "锁定并隐藏创建里所有控制器的visibility\n")
+                                                      "锁定并隐藏场景里所有曲线的visibility\n")
     def show_split_help(self):
         QtWidgets.QMessageBox.information(self, "帮助", "拆分BlendShape目标工具\n\n"
                                                       "1. 选择模型载入Shape\n"

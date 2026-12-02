@@ -95,6 +95,20 @@ def orient(ui):
     jointOrentUI.JointOrientTool()
 
 
+@CommandDispatcher.register("Store Skin Temp")
+@decorator.undo
+def store_selected_skin_weights(ui):
+    import JointEdit.exp_inp_skinClusterIO as skin_io
+    skin_io.store_selected_skin_weights()
+
+
+@CommandDispatcher.register("Restore Skin Temp")
+@decorator.undo
+def load_stored_skin_weights(ui):
+    import JointEdit.exp_inp_skinClusterIO as skin_io
+    skin_io.load_stored_skin_weights()
+
+
 @CommandDispatcher.register("Resrt Skined Pose")
 @decorator.undo
 def resetSelectSkinPose(ui):
@@ -220,6 +234,11 @@ def group_Clearing(ui):
     _edit_jnt().createLocgrp()
 
 
+@CommandDispatcher.register("Make Follow")
+def follow_tool(ui):
+    __import__('QuickTools.follow_tool', fromlist=['main']).main()
+
+
 @CommandDispatcher.register("Add Chain Loc")
 @decorator.undo
 def add_jointLoc_system(ui):
@@ -288,7 +307,6 @@ def run_defrom_convert_weight(ui):
             "Import failed: {}".format(e)
         )
 
-
 @CommandDispatcher.register("Divisions Weight")
 @decorator.undo
 def smooth_convert_weight(ui):
@@ -301,50 +319,70 @@ def smooth_convert_weight(ui):
             "Import failed: {}".format(e)
         )
 
-
 @CommandDispatcher.register("Curve Split")
 @decorator.undo
 def curve_split_weight(ui, types):
     from Utils.attr_name import PyAttrUtils
-    from PyUtils import PyObjectUtils
     import DefromConvertWeight.auto_nurbs_convert_skinWeight as auto_curve_convert_skinWeight
 
-    AttrUtils = PyAttrUtils()
-    ObjectUtils = PyObjectUtils()
+    attr_utils = PyAttrUtils()
+    split_type, degree = types[0], types[1]
+    selection = types[2]
 
-    Type = types[0]
-    degree = types[1]
+    def _is_mesh(mesh):
+        shapes = cmds.listRelatives(mesh, shapes=True, noIntermediate=True, fullPath=True) or []
+        return any(cmds.objectType(s) == "mesh" for s in shapes)
 
-    sels = cmds.ls(sl=1)
-    if sels:
+    def _create_curve(joints):
+        if not joints:
+            raise RuntimeError(u"关节列表为空，无法创建曲线。")
+
+        if split_type == 1:
+            curve = cmds.curve(p=[(0, 0, 0), (0, 3, 0)], d=1, k=(0, 1))
+            for cv, jnt in zip(("cv[0]", "cv[1]"), (joints[0], joints[-1])):
+                cmds.xform("{}.{}".format(curve, cv), t=cmds.xform(jnt, q=True, ws=True, t=True))
+            return curve, joints
+
+        curve = cmds.circle(c=(0, 0, 0), nr=(0, 1, 0), sw=360, r=1, d=3, ut=0, tol=0.01, s=len(joints), ch=0, name="temp_cur")[0]
+        for jnt, cv in zip(joints, cmds.ls("{}.cv[0:]".format(curve), fl=True) or []):
+            cmds.xform(cv, t=cmds.xform(jnt, q=True, ws=True, t=True))
+        return curve, joints[1:] + joints[:1]
+
+    def _run_split(joints, mesh):
+        if not joints:
+            mayaPrint.warning(u"{} 没有可用的关节。".format(mesh))
+            return
+        curve = None
+        try:
+            curve, convert_joints = _create_curve(joints)
+            auto_curve_convert_skinWeight.main(convert_joints, curve, mesh, degree)
+        finally:
+            if curve and cmds.objExists(curve):
+                cmds.delete(curve)
+        mayaPrint.log("{} is complete.".format(mesh))
+
+    def _process_selected_mesh(mesh):
+        if not _is_mesh(mesh):
+            mayaPrint.warning("{} is not mesh.".format(mesh))
+            return
+        skin_node = attr_utils.get_skinClusterNode(mesh)
+        if not skin_node:
+            mayaPrint.warning("{} is not add skin.".format(mesh))
+            return
+        joints = cmds.skinCluster(skin_node, q=True, inf=True) or []
+        _run_split(joints, mesh)
+
+    sels = cmds.ls(sl=True) or []
+    if not sels:
+        mayaPrint.warning(u"没有选择的对象")
+        return
+
+    if selection:
+        _run_split(sels[:-1], sels[-1])
+
+    else:
         for mesh in sels:
-            mesh_shape = cmds.listRelatives(mesh, s=True)[0]
-            if cmds.objectType(mesh_shape) != 'mesh':
-                mayaPrint.warning(u"{} is not mesh.".format(mesh))
-                continue
-
-            skin_node = AttrUtils.get_skinClusterNode(mesh)
-
-            if skin_node is None:
-                mayaPrint.warning(u"{} is not add skin.".format(mesh))
-                continue
-
-            skin_joints_list = cmds.skinCluster(skin_node, q=True, inf=True)
-            if Type == 1:
-                curve = ObjectUtils.createCurveforObj(skin_joints_list)
-                auto_curve_convert_skinWeight.main(skin_joints_list, curve, mesh, degree)
-            else:
-                curve = cmds.circle(c=(0, 0, 0), nr=(0, 1, 0), sw=360, r=1, d=3, ut=0, tol=0.01, s=len(skin_joints_list), ch=0, name="temp_cur")[0]
-                jnt = skin_joints_list[1::]
-                jnt.append(skin_joints_list[0])
-                for i, c in zip(skin_joints_list, cmds.ls("{}.cv[0:]".format(curve), fl=1)):
-                    pos = cmds.xform(i, query=1, a=1, translation=1, worldSpace=1)
-                    cmds.xform(c, t=pos)
-                auto_curve_convert_skinWeight.main(jnt, curve, mesh, degree)
-
-            cmds.delete(curve)
-            mayaPrint.log(u"{} is complete.".format(mesh))
-
+            _process_selected_mesh(mesh)
 
 @CommandDispatcher.register("Menu Select All")
 @decorator.undo
@@ -432,18 +470,42 @@ def shape_move_to_world(ui):
 def uv_move_shape(ui):
     _mesh_edit().mesh_UV_transfer()
 
+@CommandDispatcher.register("Set Default")
+@decorator.undo
+def set_default(ui):
+    sels = cmds.ls(sl=True)
+    attrs = cmds.channelBox("mainChannelBox", q=True, sma=True) or []
+    if sels:
+        for s in sels:
+            if attrs:
+                for attr in attrs:
+                    cmds.addAttr("{}.{}".format(s, attr), e=1, dv=cmds.getAttr("{}.{}".format(s, attr)))
+    mayaPrint.log('set default successfully')
+
+@CommandDispatcher.register("Copy Piovt")
+@decorator.undo
+def copy_pivot(ui):
+    objs = cmds.ls(sl=1)
+    if len(objs) < 2:
+        mayaPrint.error("Not enough objects selected.. exiting\n")
+    if len(objs) > 2:
+        mayaPrint.warning(
+            "more than two objects selected.  Copying the pivot from the first object onto all the other objects.")
+    pos = [0.0] * (3)
+    pos = cmds.xform(objs[0], q=1, ws=1, rp=1)
+    for x in range(1, len(objs)):
+        cmds.xform(objs[x], ws=1, piv=(pos[0], pos[1], pos[2]))
+    mayaPrint.log('copy pivot successfully')
 
 @CommandDispatcher.register("Copy BS Targets")
 @decorator.undo
 def copy_bs_targets(ui):
     _mesh_edit().copyDeformObjs()
 
-
 @CommandDispatcher.register("Export Mesh Data")
 @decorator.undo
 def uv_move_shape(ui, is_uv):
     _mesh_edit().export_selected(is_uv)
-
 
 @CommandDispatcher.register("Import Mesh Data")
 @decorator.undo
@@ -509,26 +571,22 @@ def export_Position(ui):
     __import__('QuickTools.object_postion_info',
                fromlist=['objects_position_save']).objects_position_save()
 
-
 @CommandDispatcher.register("Import Pos")
 @decorator.undo
 def import_Position(ui):
     __import__('QuickTools.object_postion_info',
                fromlist=['load_objects_position']).load_objects_position()
 
-
 @CommandDispatcher.register("Export SDK")
 def export_SDK_Info(ui):
     from Utils import sdk_info
     sdk_info.store_sdk_info()
 
-
 @CommandDispatcher.register("Import SDK")
 @decorator.undo
-def import_curve_data(ui):
+def import_SDK_Info(ui):
     from Utils import sdk_info
     sdk_info.import_sdk_data()
-
 
 @CommandDispatcher.register("Global ctrl")
 @decorator.undo
@@ -536,20 +594,17 @@ def global_ctrl(ui):
     from GeneralTools.ControllerVisFun import ControllerVisTool
     ControllerVisTool().createGlobalCtrl()
 
-
 @CommandDispatcher.register("Create visibility")
 @decorator.undo
 def create_visibility(ui):
     from QuickTools.QuickFunction import MakeGroupPivot
-    MakeGroupPivot().addVisNameCtrl()
-
+    MakeGroupPivot().createVisCtrl()
 
 @CommandDispatcher.register("Connect Mesh")
 @decorator.undo
 def connect_mesh(ui):
     from QuickTools.QuickFunction import QuickFunctions
     QuickFunctions().connectMeshDisplay()
-
 
 @CommandDispatcher.register("zipper Rig")
 @decorator.undo
@@ -589,7 +644,6 @@ def zipper_rig(ui, datas):
 
     return True
 
-
 @CommandDispatcher.register("ribbon rig build")
 @decorator.undo
 def ribbon_rig_build(ui, datas):
@@ -601,7 +655,6 @@ def ribbon_rig_build(ui, datas):
             mayaPrint.log(' Rivets Ribbon Nurbs successfully !')
         else:
             mayaPrint.log(' Follice Ribbon Nurbs successfully !')
-
 
 @CommandDispatcher.register("follicle rivet Rig")
 @decorator.undo
@@ -636,7 +689,6 @@ def follicle_rivet_constrain(ui, datas):
 
     return True
 
-
 @CommandDispatcher.register("mirror constraints")
 @decorator.undo
 def mirror_constraints(ui, datas):
@@ -654,7 +706,6 @@ def mirror_constraints(ui, datas):
     mirror_con.mirror_constraints(selected, mapping, replace_type)
     mayaPrint.log('constraint mirror successfully!')
 
-
 @CommandDispatcher.register("create separator")
 @decorator.undo
 def create_separator(ui, name):
@@ -666,7 +717,6 @@ def create_separator(ui, name):
         if not cmds.listAttr(obj, m=True, st='{}Sep'.format(name)):
             AddAttr.addAttribute(objects=[obj], longName=['{}Sep'.format(name)], niceName=['________________'], at="enum",
                                  en=name, lock=True, k=True)
-
 
 @CommandDispatcher.register("create attrs")
 @decorator.undo
@@ -713,7 +763,6 @@ def create_attrs(ui, datas):
 
     mayaPrint.log("Custom attribute {} has been added to selected objects.".format(names))
 
-
 @CommandDispatcher.register("apply attr vis lock")
 @decorator.undo
 def apply_attr_vis_lock(ui, datas):
@@ -751,11 +800,10 @@ def apply_attr_vis_lock(ui, datas):
 def vector_driver_system(ui, info):
     try:
         from ConstrainEdit.vector_system import create_angle_system
-        create_angle_system(info[0], info[1], info[2], mapping=info[3], replace_type=info[4])
+        create_angle_system(axis=info[0], create_volume=info[1], constrain=info[2], mapping=info[3], replace_type=info[4], offsets_value=info[5])
     except Exception as e:
         mayaPrint.warning(e)
 
-# ========== 以下为独立的外部工具导入 ==========
 @CommandDispatcher.register("QuadRemesher")
 def QuadRemesher(ui):
     try:
@@ -764,36 +812,30 @@ def QuadRemesher(ui):
     except:
         mayaPrint.warning("Higher versions are not supported at the moment.")
 
-
 @CommandDispatcher.register("intersecSolver")
 def intersectionSolver(ui):
     import ArtistTools.intersectionSolver as intersectionSolver
     intersectionSolver.intersectionSolver()
-
 
 @CommandDispatcher.register("muscleTool")
 def muscleTool(ui):
     import ArtistTools.muscleTool as muscleTool
     muscleTool.muscleTool()
 
-
 @CommandDispatcher.register("CopySDK")
 def CopySDK(ui):
     from CopyEdit import copySDK as copySDK
     copySDK.runUI()
-
 
 @CommandDispatcher.register("UKDPEyelidRig")
 def UKDP_EyelidRig(ui):
     from ArtistTools.UKDP_AE_eyelid import AER
     AER().UI()
 
-
 @CommandDispatcher.register("EyelidRig")
 def EyelidRig(ui):
     import ArtistTools.eyeLidSetupTool as eyeLidSetupTool
     eyeLidSetupTool.mayaRun()
-
 
 @CommandDispatcher.register("CurveFromTubes")
 def Curve_From_Tubes(ui):
@@ -803,30 +845,25 @@ def Curve_From_Tubes(ui):
     else:
         mayaPrint.warning("This version is not available.")
 
-
 @CommandDispatcher.register("Curve_Rigger")
 def Curve_Rigger(ui):
     import ArtistTools.Curve_Rigger.RigNet_RUN as RigNet_Curve_RiggerLaunch
     RigNet_Curve_RiggerLaunch.run()
-
 
 @CommandDispatcher.register("Ribbon_Nacho")
 def Ribbon_Nacho(ui):
     from ArtistTools.Ribbon_Nacho import Ribbon_NachoUI as Ribbon_NachoUI
     Ribbon_NachoUI.UI()
 
-
 @CommandDispatcher.register("Create Ctrls")
 def create_ctrls(ui):
     mel_file = os.path.join(base_dir, "scripts", "mel", "createFKctrls.mel")
     mel.eval('source ' + json.dumps(mel_file))
 
-
 @CommandDispatcher.register("abSymMesh")
 def abSymMesh(ui):
     mel_file = os.path.join(base_dir, "scripts", "mel", "abSymMesh.mel")
     mel.eval('source ' + json.dumps(mel_file))
-
 
 @CommandDispatcher.register("Quick rename")
 def quick_rename(ui):
