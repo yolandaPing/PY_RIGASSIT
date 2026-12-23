@@ -78,24 +78,38 @@ Why Should I use this ?
 # 激活
 * PY_RIGASSIT 新用户可联系领取激活权限
 
-# 安装
-* 请确保你的maya已安装pymel ！！！安装和导入 PyMEL指导： [Autodesk Maya PyMel](https://help.autodesk.com/view/MAYAUL/2025/ENU/?guid=GUID-2AA5EFCE-53B1-46A0-8E43-4CD0B2C72FB4)
-* 双击Install安装.bat 输入 y 安装工具，n 取消
-* uninstall卸载.bat 输入 y 卸载工具，n 取消
-* 支持maya2018-2026
+# 安装（推荐：图形化安装程序）
+* 请确保你的 Maya 已安装 pymel ！！！安装和导入 PyMEL 指导： [Autodesk Maya PyMel](https://help.autodesk.com/view/MAYAUL/2025/ENU/?guid=GUID-2AA5EFCE-53B1-46A0-8E43-4CD0B2C72FB4)
+* **请勿将安装包放在 C 盘「文档」目录下，建议放在 C 盘以外的目录**（例如 `D:\maya_tool\PY_RIGASSIT`）。
+* 双击 `PY_RIGASSIT_Install安装.exe`：
+  * 确认「PY_RIGASSIT 目录」指向当前安装包根目录，可点「浏览...」更改；
+  * 勾选需要支持的 Maya 版本（默认 2018-2026，可按需增减，2017 为可选旧版）；
+  * 按需勾选「同时安装 brSmoothWeights（生成 brSmoothWeights.mod）」；
+  * 点击「开始安装」，已有 `.mod` 文件将被直接覆盖，完成后重启 Maya 生效。
+* 支持 Maya 2018-2026（可选 2017）
 
 ![工具安装](https://github.com/user-attachments/assets/2b55c755-48bb-458d-88ba-dea12f37b45d)
+
+# 卸载
+* 关闭所有 Maya 后，双击 `PY_RIGASSIT_Uninstall卸载.exe`
+* 可先点「扫描待删文件」预览待清理清单，再点「开始卸载」并确认
+* 清理范围覆盖英文版与中文版（`zh_CN`）目录下的 `.mod`、工具架（shelf）与图标；**不会删除 PY_RIGASSIT 安装目录本身**
+* 如需同时删除 `brSmoothWeights.mod`，请勾选对应选项（默认不删）
+
 ![卸载](https://github.com/user-attachments/assets/cece5589-fdce-4285-a86f-fed28c0d9984)
 
 # 自动更新（有加速器开启加速！！！ maya需要全部关闭！！！）
-* 更新前建议运行 Clean_清理.bat
-* A.运行”Update更新.bat“ 在线自动更新；
-* B.运行”Update更新_Git.bat“ 在线自动更新(推荐，需要安装Git) [Git 下载地址](https://git-scm.com/download/win)；
-* ✔️ A, B 任选一种方式更新
+* 双击 `PY_RIGASSIT_Update更新.exe`，选择更新方式后点击「开始更新」：
+  * **ZIP 下载更新（默认，无需 Git）**：从 GitHub 下载 main 分支压缩包并覆盖本地文件；
+  * **Git 更新（需安装 Git）**：`git fetch` + `git reset --hard origin/main`，会丢弃本地未提交改动。[Git 下载地址](https://git-scm.com/download/win)
+* 两种方式都会自动清理 `__pycache__`、`*.pyc`、`user_defined.pyd`、`scripts\user_defined.py`，并覆盖本地同名文件；更新完成后重启 Maya 生效。
 
 # 手动更新
-* 下载PY_RIGASSIT_update更新包 [PY_RIGASSIT_update](https://github.com/yolandaPing/PY_RIGASSIT_update.git)
-* 将安装包里的所有文件拷贝进你本地的PY_RIGASSIT下， 替换旧文件
+* 下载 PY_RIGASSIT_update 更新包 [PY_RIGASSIT_update](https://github.com/yolandaPing/PY_RIGASSIT_update.git)
+* 将更新包里的所有文件拷贝进你本地的 PY_RIGASSIT 下，替换旧文件
+
+# 原有 .bat 脚本
+* 旧版 `Install安装1(自动安装brSmoothWeights).bat`、`Install安装2(不安装brSmoothWeights).bat`、`Update更新.bat`、`Update更新_Git.bat`、`uninstall卸载.bat` 均保留可用，输入 y 确认 / n 取消。
 
 # 快速进入安装包下载地址
 * ![进入下载地址](https://github.com/user-attachments/assets/f6dfb8ec-c322-4992-bbd5-a523d5dfd8c0)
