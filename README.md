@@ -87,6 +87,7 @@ Why Should I use this ?
   * 按需勾选「同时安装 brSmoothWeights（生成 brSmoothWeights.mod）」；
   * 点击「开始安装」，已有 `.mod` 文件将被直接覆盖，完成后重启 Maya 生效。
 * 支持 Maya 2018-2026（可选 2017）
+<img width="1647" height="986" alt="安装程序" src="https://github.com/user-attachments/assets/375ee586-110d-48af-9774-4eb9bd474ac7" />
 
 ![工具安装](https://github.com/user-attachments/assets/2b55c755-48bb-458d-88ba-dea12f37b45d)
 
@@ -95,6 +96,7 @@ Why Should I use this ?
 * 可先点「扫描待删文件」预览待清理清单，再点「开始卸载」并确认
 * 清理范围覆盖英文版与中文版（`zh_CN`）目录下的 `.mod`、工具架（shelf）与图标；**不会删除 PY_RIGASSIT 安装目录本身**
 * 如需同时删除 `brSmoothWeights.mod`，请勾选对应选项（默认不删）
+<img width="1756" height="1032" alt="卸载程序" src="https://github.com/user-attachments/assets/7bc44d0d-0630-4abc-9580-30f9411332a8" />
 
 ![卸载](https://github.com/user-attachments/assets/cece5589-fdce-4285-a86f-fed28c0d9984)
 
@@ -103,6 +105,7 @@ Why Should I use this ?
   * **ZIP 下载更新（默认，无需 Git）**：从 GitHub 下载 main 分支压缩包并覆盖本地文件；
   * **Git 更新（需安装 Git）**：`git fetch` + `git reset --hard origin/main`，会丢弃本地未提交改动。[Git 下载地址](https://git-scm.com/download/win)
 * 两种方式都会自动清理 `__pycache__`、`*.pyc`、`user_defined.pyd`、`scripts\user_defined.py`，并覆盖本地同名文件；更新完成后重启 Maya 生效。
+<img width="1671" height="1037" alt="更新程序" src="https://github.com/user-attachments/assets/2dcac5cd-a0f8-4c34-b6b5-7e2bd89da06b" />
 
 # 手动更新
 * 下载 PY_RIGASSIT_update 更新包 [PY_RIGASSIT_update](https://github.com/yolandaPing/PY_RIGASSIT_update.git)
